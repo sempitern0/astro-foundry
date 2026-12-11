@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { manifest } from '../../lib/site.mjs';
+import { legal } from '../content.mjs';
+---
+<Base title="Política de privacidad">
+  <article class="section"><div class="wrap narrow prose">
+    <h1>Política de privacidad</h1>
+    <p>Responsable del tratamiento: {legal.holder} ({legal.taxId}), {legal.address}. Contacto: <a href={`mailto:${legal.email}`}>{legal.email}</a>.</p>
+    <h2>Qué datos tratamos y para qué</h2>
+    <p>Solo los que nos envías al escribirnos{manifest.FORM_ENDPOINT ? ' o usar el formulario de contacto' : ''}: nombre, correo y el contenido del mensaje, para responderte. La base legal es tu consentimiento y la aplicación de medidas precontractuales a petición tuya.</p>
+    <p>Los conservamos mientras dure la relación y, después, durante los plazos legales. No los cedemos a terceros salvo obligación legal{manifest.FORM_ENDPOINT ? ' o al proveedor que recibe el formulario, como encargado del tratamiento' : ''}.</p>
+    <h2>Tus derechos</h2>
+    <p>Puedes acceder, rectificar, suprimir, oponerte, limitar el tratamiento y pedir la portabilidad escribiendo a {legal.email}. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
+  </div></article>
+</Base>

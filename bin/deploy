@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+#
+# Despliegue atómico de la web estática.
+#
+#   bin/deploy <entorno> [ref]      p. ej.: bin/deploy production
+#                                           bin/deploy preview v1.2.0
+#
+# 1. Build limpio del commit <ref> (por defecto main) con SITE_ENV=<entorno> y
+#    comprobación de dist/ (tests/build.mjs). Solo production se indexa.
+# 2. rsync a releases/<id>/public reutilizando (hardlinks) lo que no cambia.
+# 3. Cambio atómico de current, health check y vuelta atrás automática.
+# 4. Conserva las últimas KEEP_RELEASES releases.
+
+# shellcheck disable=SC2016 # los scripts remotos se expanden en el servidor
+set -euo pipefail
+# shellcheck source=bin/lib/common.sh
+source "$(dirname "$0")/lib/common.sh"
+
+load_config "${1:-}"
+ref="${2:-main}"
+
+sha="$(git -C "${ROOT}" rev-parse --verify --quiet "${ref}^{commit}")" || die "No existe la ref ${ref}"
+id="$(date -u +%Y%m%d%H%M%S)-${sha:0:7}"
+build="${ROOT}/.deploy/build"
+
+say "Desplegando ${ref} (${sha:0:7}) en ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH} como ${id} (${ENVIRONMENT})"
+
+remote '
+cd "$1"
+[[ -d releases ]] || { echo "Falta releases/: ejecuta bin/server-init" >&2; exit 1; }
+mkdir .deploy.lock 2>/dev/null || { echo "Hay otro despliegue en curso (borra $1/.deploy.lock si no es así)" >&2; exit 1; }
+' "${DEPLOY_PATH}"
+
+unlock() { remote 'rmdir "$1/.deploy.lock" 2>/dev/null || true' "${DEPLOY_PATH}" || true; }
+cleanup() { unlock; rm -rf "${ROOT:?}/.deploy"; }
+trap cleanup EXIT
+
+# --- 1. Build ---------------------------------------------------------------
+say "Build limpio de ${sha:0:7}"
+rm -rf "${build:?}"
+mkdir -p "${build}"
+git -C "${ROOT}" archive --format=tar "${sha}" | tar -x -C "${build}"
+SITE_ENV="${ENVIRONMENT}" run_node "${build}" \
+  'npm ci --no-audit --no-fund --loglevel=error && SITE_ENV="${SITE_ENV}" npm run build && SITE_ENV="${SITE_ENV}" npm run verify'
+[[ -f "${build}/dist/index.html" ]] || die "El build no contiene dist/index.html"
+mkdir -p "${build}/release"
+mv "${build}/dist" "${build}/release/public"
+echo "${sha}" >"${build}/release/REVISION"
+
+# --- 2. Subida ----------------------------------------------------------------
+prev="$(remote 'readlink "$1/current" 2>/dev/null || true' "${DEPLOY_PATH}")"
+prev_id="${prev#releases/}"
+
+say "Subiendo release${prev_id:+ (reutilizando ${prev_id})}"
+rsync_args=(-rlpt --checksum --delete "--chmod=D755,F644")
+[[ -n "${prev_id}" ]] && rsync_args+=(--link-dest="${DEPLOY_PATH}/releases/${prev_id}")
+rsync "${rsync_args[@]}" "${build}/release/" "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/releases/${id}/"
+
+# --- 3. Publicar ----------------------------------------------------------
+say "Publicando (current -> releases/${id})"
+remote "${REMOTE_SWITCH}" "${DEPLOY_PATH}" "${id}"
+
+say "Health check contra ${SITE_URL}"
+if ! health_check "${sha}"; then
+  if [[ -n "${prev_id}" ]]; then
+    warn "Health check fallido: volviendo a ${prev_id}"
+    remote "${REMOTE_SWITCH}" "${DEPLOY_PATH}" "${prev_id}"
+    remote 'rm -rf "$1/releases/$2"' "${DEPLOY_PATH}" "${id}"
+    die "Despliegue revertido. La web sigue en ${prev_id}."
+  fi
+  die "Health check fallido y no hay release anterior a la que volver."
+fi
+
+# --- 4. Limpieza ------------------------------------------------------------
+remote '
+cd "$1/releases"
+cur="$(basename "$(readlink ../current)")"
+ls -1 | sort | head -n -"$2" | while read -r r; do
+  [[ "$r" == "$cur" ]] || rm -rf -- "$r"
+done
+' "${DEPLOY_PATH}" "${KEEP_RELEASES}"
+
+say "Listo: ${SITE_URL} (${id})"

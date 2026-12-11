@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { manifest } from '../../lib/site.mjs';
+import { legal } from '../content.mjs';
+---
+<Base title="Aviso legal">
+  <article class="section"><div class="wrap narrow prose">
+    <h1>Aviso legal</h1>
+    <p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), se informa de los datos del titular de {manifest.DOMAIN || 'este sitio web'}:</p>
+    <ul>
+      <li>Titular: {legal.holder}</li>
+      <li>NIF: {legal.taxId}</li>
+      <li>Domicilio: {legal.address}</li>
+      <li>Correo: <a href={`mailto:${legal.email}`}>{legal.email}</a></li>
+      {legal.registry && <li>Registro: {legal.registry}</li>}
+    </ul>
+    <h2>Uso del sitio</h2>
+    <p>Los contenidos de este sitio son propiedad del titular o se usan con permiso. No se permite reproducirlos con fines comerciales sin autorización. El titular no se hace responsable de los sitios de terceros enlazados.</p>
+  </div></article>
+</Base>

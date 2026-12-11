@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import { business, services } from '../content.mjs';
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <h1>{business.name}</h1>
+      <p class="lead">{business.tagline}</p>
+      <a class="button" href="#contacto">Habla con nosotros</a>
+    </div>
+  </section>
+  <section id="servicios" class="section">
+    <div class="wrap">
+      <h2>Servicios</h2>
+      <ul class="cards">
+        {services.map((s) => <li class="card"><h3>{s.title}</h3><p>{s.text}</p></li>)}
+      </ul>
+    </div>
+  </section>
+  <section id="nosotros" class="section alt">
+    <div class="wrap narrow"><h2>Nosotros</h2><p>{business.intro}</p></div>
+  </section>
+  <Contact />
+</Base>

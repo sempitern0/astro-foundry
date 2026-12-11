@@ -1,0 +1,14 @@
+---
+import { business, contact } from '../content.mjs';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© {year} {business.name} · <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+    <nav aria-label="Legal">
+      <a href="/aviso-legal/">Aviso legal</a>
+      <a href="/privacidad/">Privacidad</a>
+      <a href="/cookies/">Cookies</a>
+    </nav>
+  </div>
+</footer>

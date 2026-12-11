@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#
+# Prepara la estructura de despliegue en el servidor. Solo crea, nunca borra.
+#
+#   bin/server-init <entorno>
+#
+# Antes, como root en el servidor: deploy/server/provision-site.sh (carpeta y nginx).
+
+# shellcheck disable=SC2016 # los scripts remotos se expanden en el servidor
+set -euo pipefail
+# shellcheck source=bin/lib/common.sh
+source "$(dirname "$0")/lib/common.sh"
+
+load_config "${1:-}"
+
+say "Creando ${DEPLOY_PATH}/releases en ${DEPLOY_USER}@${DEPLOY_HOST}"
+remote '[[ -w "$1" ]] || { echo "$1 no existe o no es de $(whoami): ejecuta antes deploy/server/provision-site.sh" >&2; exit 1; }
+mkdir -p "$1/releases"' "${DEPLOY_PATH}"
+
+say "Listo. Siguiente paso: bin/deploy ${1}"

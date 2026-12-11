@@ -1,0 +1,31 @@
+---
+// Sin FORM_ENDPOINT, solo datos de contacto. Con él, un formulario HTML sin
+// JavaScript: campo trampa para bots y aceptación de la privacidad (RGPD).
+import { manifest } from '../../lib/site.mjs';
+import { contact } from '../content.mjs';
+const tel = contact.phone.replace(/[^+0-9]/g, '');
+---
+<section id="contacto" class="section">
+  <div class="wrap contact">
+    <div>
+      <h2>Contacto</h2>
+      <ul class="contact-data">
+        <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+        {tel && <li><a href={`tel:${tel}`}>{contact.phone}</a></li>}
+        <li>{contact.address}</li>
+        <li>{contact.hours}</li>
+      </ul>
+    </div>
+    {manifest.FORM_ENDPOINT && (
+      <form class="contact-form" method="post" action={manifest.FORM_ENDPOINT}>
+        <label>Nombre <input name="name" autocomplete="name" required maxlength="120" /></label>
+        <label>Correo <input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+        <label>Mensaje <textarea name="message" rows="5" required maxlength="5000"></textarea></label>
+        <label class="trap" aria-hidden="true">No rellenar <input name="website" tabindex="-1" autocomplete="off" /></label>
+        <label class="consent"><input type="checkbox" name="privacy" value="accepted" required />
+          He leído la <a href="/privacidad/">política de privacidad</a>.</label>
+        <button type="submit">Enviar</button>
+      </form>
+    )}
+  </div>
+</section>

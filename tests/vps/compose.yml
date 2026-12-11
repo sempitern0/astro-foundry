@@ -1,0 +1,14 @@
+# VPS falso (Debian 13). Lo usa tests/vps/run.sh.
+name: astro-foundry-fake-vps
+
+services:
+  vps:
+    build: .
+    image: astro-foundry-fake-vps
+    hostname: vps
+    ports:
+      - "127.0.0.1:${FAKE_VPS_SSH_PORT:-2223}:22"
+      - "127.0.0.1:${FAKE_VPS_HTTPS_PORT:-8444}:443"
+    volumes:
+      - ${FAKE_VPS_REPO:?}:/repo:ro
+      - ${FAKE_VPS_KEY:?}.pub:/run/fake-vps/id.pub:ro
