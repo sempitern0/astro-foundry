@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { textOn } from '../lib/color.mjs';
+import { asText, contrast, textOn } from '../lib/color.mjs';
 import { parseManifest, validateManifest } from '../lib/manifest.mjs';
 
 const valid = "STACK='astro'\nSITE_NAME='pepe-bar'\nSITE_TITLE='Pepe'\\''s \"Bar\" $(id)'\nDOMAIN='pepe.es'\n";
@@ -52,6 +52,13 @@ test('aplica el contrato con WordPress Factory', () => {
 test('el texto de los botones contrasta con el color del cliente', () => {
   assert.equal(textOn('#1f4e79'), '#ffffff');
   assert.equal(textOn('#e8b04a'), '#101418');
+});
+
+test('los enlaces se leen con cualquier color del cliente', () => {
+  assert.equal(asText('#1f4e79'), '#1f4e79');
+  for (const color of ['#ffffff', '#ffe600', '#e8b04a', '#7fd1ff', '#ff0000', '#000000']) {
+    assert.ok(contrast(asText(color), '#f3f5f8') >= 4.5, color);
+  }
 });
 
 // bin/deploy carga el manifiesto con bash: no debe ejecutar nada.

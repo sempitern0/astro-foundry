@@ -21,6 +21,10 @@ export FAKE_VPS_SSH_PORT="${FAKE_VPS_SSH_PORT:-2223}" FAKE_VPS_HTTPS_PORT="${FAK
 SITE_URL="https://localhost:${FAKE_VPS_HTTPS_PORT}"
 DEPLOY_PATH=/srv/www/mi_sitio
 
+# Para git commit-tree: en CI no hay identidad de git.
+export GIT_AUTHOR_NAME="Prueba" GIT_AUTHOR_EMAIL="prueba@example.com"
+export GIT_COMMITTER_NAME="${GIT_AUTHOR_NAME}" GIT_COMMITTER_EMAIL="${GIT_AUTHOR_EMAIL}"
+
 WORK="$(mktemp -d)"
 export FAKE_VPS_KEY="${WORK}/id_ed25519"
 ssh-keygen -q -t ed25519 -N "" -C fake-vps -f "${FAKE_VPS_KEY}"
@@ -128,6 +132,7 @@ expect "vuelve a la versión 2" test "$(current_rev)" == "${rev2}"
 expect "y la sirve" grep -q 'Segunda versión de prueba' < <(page /)
 
 step "Bloqueos"
+expect "una ref vacía no despliega main" bash -c '! "$1" "$2" "" >/dev/null 2>&1' _ "${ROOT}/bin/deploy" "${CONF}"
 remote "mkdir ${DEPLOY_PATH}/.deploy.lock"
 expect "un despliegue en curso bloquea otro" bash -c '! "$1" "$2" HEAD >/dev/null 2>&1' _ "${ROOT}/bin/deploy" "${CONF}"
 expect "y no cambia la web" test "$(current_rev)" == "${rev2}"

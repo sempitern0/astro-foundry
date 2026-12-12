@@ -8,10 +8,10 @@ la elige cuando el cliente no necesita tienda, reservas, área privada, pagos ni
 
 ## Empezar
 
-1. Copia `foundry.conf` del proyecto en WordPress Factory («Descargar foundry.conf»).
+1. Copia `foundry.conf` del proyecto en WordPress Factory («Más opciones → Descargar archivo para el técnico», solo el titular).
 2. Escribe los textos y datos del negocio en `src/content.mjs`. Lo que empieza por
    `CAMBIAR:` es relleno: **el build de producción falla mientras quede alguno**.
-3. El color del cliente es `BRAND_COLOR`, en `foundry.conf`. El resto de estilos está en `src/styles/global.css`.
+3. El color del cliente es `BRAND_COLOR`, en `foundry.conf`. Si es claro, los enlaces usan un tono más oscuro para que se lean. El resto de estilos está en `src/styles/global.css`.
 
 ```bash
 make install

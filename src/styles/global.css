@@ -1,6 +1,6 @@
 /* Estilos base: cámbialos por la marca del cliente. Sin fuentes externas. */
 :root {
-  /* --brand y --on-brand salen de BRAND_COLOR (src/pages/brand.css.ts). */
+  /* --brand, --on-brand y --brand-text salen de BRAND_COLOR (src/pages/brand.css.ts). */
   --ink: #1b1f24;
   --muted: #5b6573;
   --bg: #ffffff;
@@ -14,7 +14,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-a { color: var(--brand); }
+a { color: var(--brand-text); }
 img { max-width: 100%; height: auto; }
 .wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
 .narrow { width: min(46rem, 100% - 2.5rem); }
