@@ -11,7 +11,7 @@ la elige cuando el cliente no necesita tienda, reservas, área privada, pagos ni
 1. Copia `foundry.conf` del proyecto en WordPress Factory («Descargar foundry.conf»).
 2. Escribe los textos y datos del negocio en `src/content.mjs`. Lo que empieza por
    `CAMBIAR:` es relleno: **el build de producción falla mientras quede alguno**.
-3. Cambia colores y estilos en `src/styles/global.css`.
+3. El color del cliente es `BRAND_COLOR`, en `foundry.conf`. El resto de estilos está en `src/styles/global.css`.
 
 ```bash
 make install
@@ -27,8 +27,8 @@ los comandos usan Docker (`NODE_IMAGE`).
 ## Seguridad
 
 - **Manifiesto sin ejecutar.** El build lee `foundry.conf` con `lib/manifest.mjs`,
-  que solo admite `CLAVE='valor'` literales y valida cada clave como la fábrica.
-  `bin/*` lo cargan con bash, como wordpress-foundry, y lo validan.
+  que solo admite `CLAVE='valor'` literales y lo valida con `contract.json`, el mismo
+  fichero que usa la fábrica. `bin/*` lo cargan con bash tras comprobar que no trae código.
 - **CSP estricta** en cada página (`<meta>` generada desde el manifiesto): sin scripts
   ni estilos en línea, formularios solo hacia el propio sitio o `FORM_ENDPOINT`.
   `npm run verify` falla si el build trae código en línea.

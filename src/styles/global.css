@@ -1,6 +1,6 @@
 /* Estilos base: cámbialos por la marca del cliente. Sin fuentes externas. */
 :root {
-  --brand: #1f4e79;
+  /* --brand y --on-brand salen de BRAND_COLOR (src/pages/brand.css.ts). */
   --ink: #1b1f24;
   --muted: #5b6573;
   --bg: #ffffff;
@@ -29,7 +29,7 @@ nav a:hover, nav a:focus-visible { text-decoration: underline; }
 .hero { padding-block: var(--space); background: var(--alt); }
 .hero h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.15; margin: 0 0 1rem; }
 .lead { font-size: 1.2rem; color: var(--muted); max-width: 40rem; }
-.button, button { display: inline-block; background: var(--brand); color: #fff; border: 0; border-radius: var(--radius); padding: .8rem 1.4rem; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.button, button { display: inline-block; background: var(--brand); color: var(--on-brand); border: 0; border-radius: var(--radius); padding: .8rem 1.4rem; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
 .button:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
 .section { padding-block: var(--space); }
 .section.alt { background: var(--alt); }

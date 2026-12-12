@@ -5,7 +5,7 @@
 // Uso: SITE_ENV=<entorno> node tests/build.mjs
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { indexable } from '../lib/site.mjs';
+import { indexable, manifest } from '../lib/site.mjs';
 
 const root = new URL('../dist/', import.meta.url).pathname;
 const files = (dir) => readdirSync(dir, { withFileTypes: true })
@@ -25,6 +25,9 @@ for (const file of html) {
 }
 const robots = readFileSync(join(root, 'robots.txt'), 'utf8');
 if (indexable === robots.includes('Disallow: /')) errors.push('robots.txt no corresponde al entorno');
+
+const brand = readFileSync(join(root, 'brand.css'), 'utf8');
+if (!brand.includes(`--brand:${manifest.BRAND_COLOR}`)) errors.push('brand.css no lleva BRAND_COLOR');
 
 if (errors.length) {
   console.error(errors.map((e) => `✗ ${e}`).join('\n'));

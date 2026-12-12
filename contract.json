@@ -1,0 +1,16 @@
+{
+  "contract": 1,
+  "stack": "astro",
+  "fields": {
+    "CONTRACT": { "pattern": "^1$" },
+    "STACK": { "required": true, "pattern": "^astro$" },
+    "SITE_NAME": { "required": true, "pattern": "^[a-z][a-z0-9-]{0,30}[a-z0-9]$" },
+    "SITE_TITLE": { "required": true, "maxLength": 120 },
+    "DOMAIN": { "pattern": "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?\\.[a-z]{2,}$" },
+    "BRAND_COLOR": { "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "TIMEZONE": { "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+)*$" },
+    "LANGUAGES": { "pattern": "^(1|2|3\\+)$" },
+    "FORM_ENDPOINT": { "pattern": "^https://[^\\s@]+$" }
+  },
+  "modules": {}
+}

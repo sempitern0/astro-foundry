@@ -1,5 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { textOn } from '../lib/color.mjs';
 import { parseManifest, validateManifest } from '../lib/manifest.mjs';
 
 const valid = "STACK='astro'\nSITE_NAME='pepe-bar'\nSITE_TITLE='Pepe'\\''s \"Bar\" $(id)'\nDOMAIN='pepe.es'\n";
@@ -33,4 +38,35 @@ test('valida el nombre, el dominio, la pila y el formulario', () => {
   assert.throws(bad("FORM_ENDPOINT='https://u:p@formularios.example/x'"), /FORM_ENDPOINT/);
   const m = validateManifest(parseManifest(valid + "FORM_ENDPOINT='https://formularios.example/f/abc'"));
   assert.equal(m.FORM_ORIGIN, 'https://formularios.example');
+});
+
+test('aplica el contrato con WordPress Factory', () => {
+  const bad = (extra) => () => validateManifest(parseManifest(valid + extra));
+  assert.throws(bad("CONTRACT='2'"), /CONTRACT/);
+  assert.throws(bad("BRAND_COLOR='red;}body{display:none'"), /BRAND_COLOR/);
+  assert.throws(bad("SITE_TITLE=' '"), /SITE_TITLE es obligatorio/);
+  assert.equal(validateManifest(parseManifest(valid + "CONTRACT='1'\nBRAND_COLOR='#E8B04A'")).BRAND_COLOR, '#E8B04A');
+  assert.equal(validateManifest(parseManifest(valid)).BRAND_COLOR, '#1f4e79');
+});
+
+test('el texto de los botones contrasta con el color del cliente', () => {
+  assert.equal(textOn('#1f4e79'), '#ffffff');
+  assert.equal(textOn('#e8b04a'), '#101418');
+});
+
+// bin/deploy carga el manifiesto con bash: no debe ejecutar nada.
+test('bash rechaza un manifiesto con código y acepta uno de la fábrica', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'foundry-'));
+  mkdirSync(join(dir, 'bin/lib'), { recursive: true });
+  cpSync('bin/lib/foundry.sh', join(dir, 'bin/lib/foundry.sh'));
+  const load = (text) => {
+    writeFileSync(join(dir, 'foundry.conf'), text);
+    return spawnSync('bash', ['-c', 'source bin/lib/foundry.sh; load_foundry; printf %s "$SITE_TITLE"'], { cwd: dir, encoding: 'utf8' });
+  };
+  assert.equal(load(valid).stdout, 'Pepe\'s "Bar" $(id)');
+  for (const line of ['X="$(touch pwned)"', 'X=`touch pwned`', 'touch pwned', "CONTRACT='2'"]) {
+    assert.equal(load(`${valid}${line}\n`).status, 1, line);
+  }
+  assert.equal(existsSync(join(dir, 'pwned')), false);
+  rmSync(dir, { recursive: true });
 });

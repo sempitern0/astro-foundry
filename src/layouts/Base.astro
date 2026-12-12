@@ -31,6 +31,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {indexable ? canonical && <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex, nofollow" />}
+    <link rel="stylesheet" href="/brand.css" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
