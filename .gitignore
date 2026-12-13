@@ -5,3 +5,23 @@ dist/
 .env
 .env.*
 *.log
+
+# Credenciales y copias locales
+*.env
+*.env.local
+.dev.vars*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+auth.json
+credentials.json
+secrets.json
+*.sql.gz
+*.sql.xz
+*.dump
+*.sqlite*
+*.bak
+/*.sql
