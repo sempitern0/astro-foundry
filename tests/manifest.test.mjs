@@ -17,6 +17,12 @@ test('lee los valores tal y como los escribe WordPress Factory, sin ejecutar nad
   assert.equal(m.FORM_ORIGIN, '');
 });
 
+test('rechaza campos repetidos y ajenos al contrato', () => {
+  for (const extra of ["STACK='astro'", "PATH='local'"]) {
+    assert.throws(() => parseManifest(valid + extra), /desconocido o repetido/);
+  }
+});
+
 test('acepta comentarios y valores simples', () => {
   const m = parseManifest("# hola\nTIMEZONE=Atlantic/Canary # isla\nLANGUAGES=\"2\"\n");
   assert.equal(m.TIMEZONE, 'Atlantic/Canary');
@@ -30,7 +36,9 @@ test('rechaza todo lo que bash interpretaría', () => {
 });
 
 test('valida el nombre, el dominio, la pila y el formulario', () => {
-  const bad = (extra) => () => validateManifest(parseManifest(valid + extra));
+  const bad = (extra) => () => validateManifest(parseManifest(
+    valid.split('\n').filter(line => !line.startsWith(extra.split('=')[0] + '=')).join('\n') + extra
+  ));
   assert.throws(bad("STACK='wordpress'"), /plantilla Astro/);
   assert.throws(bad("SITE_NAME='Mal Nombre'"), /SITE_NAME/);
   assert.throws(bad("DOMAIN='https://pepe.es'"), /DOMAIN/);
@@ -41,7 +49,9 @@ test('valida el nombre, el dominio, la pila y el formulario', () => {
 });
 
 test('aplica el contrato con WordPress Factory', () => {
-  const bad = (extra) => () => validateManifest(parseManifest(valid + extra));
+  const bad = (extra) => () => validateManifest(parseManifest(
+    valid.split('\n').filter(line => !line.startsWith(extra.split('=')[0] + '=')).join('\n') + extra
+  ));
   assert.throws(bad("CONTRACT='2'"), /CONTRACT/);
   assert.throws(bad("BRAND_COLOR='red;}body{display:none'"), /BRAND_COLOR/);
   assert.throws(bad("SITE_TITLE=' '"), /SITE_TITLE es obligatorio/);
@@ -71,7 +81,7 @@ test('bash rechaza un manifiesto con código y acepta uno de la fábrica', () =>
     return spawnSync('bash', ['-c', 'source bin/lib/foundry.sh; load_foundry; printf %s "$SITE_TITLE"'], { cwd: dir, encoding: 'utf8' });
   };
   assert.equal(load(valid).stdout, 'Pepe\'s "Bar" $(id)');
-  for (const line of ['X="$(touch pwned)"', 'X=`touch pwned`', 'touch pwned', "CONTRACT='2'"]) {
+  for (const line of ["PATH='local'", "STACK='astro'", 'X="$(touch pwned)"', 'X=`touch pwned`', 'touch pwned', "CONTRACT='2'"]) {
     assert.equal(load(`${valid}${line}\n`).status, 1, line);
   }
   assert.equal(existsSync(join(dir, 'pwned')), false);

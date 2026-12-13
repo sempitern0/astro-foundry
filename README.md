@@ -6,23 +6,52 @@ base de datos, sin panel y sin JavaScript en el navegador. Es la hermana de
 (`foundry.conf`) y mismo despliegue atómico por rsync a un VPS. WordPress Factory
 la elige cuando el cliente no necesita tienda, reservas, área privada, pagos ni blog.
 
-## Empezar
+## Crear un sitio independiente
 
-1. Copia `foundry.conf` del proyecto en WordPress Factory («Más opciones → Descargar archivo para el técnico», solo el titular).
+Desde un clon de la plantilla, con Git, Bash, tar y Python 3.9+ con zonas horarias.
+El directorio padre debe existir. El nombre de la carpeta admite de 2 a 32 letras
+minúsculas, dígitos y guiones, debe empezar por letra y terminar en letra o número.
+
+```bash
+bin/new-site ../cafe-sur --title "Café del Sur" --set TIMEZONE=Atlantic/Canary --set BRAND_COLOR=#165346
+cd ../cafe-sur
+make install
+make dev
+```
+
+Abre http://localhost:4321. Edita `src/content.mjs` y configura `DOMAIN` antes de producción. Sin `FORM_ENDPOINT` se muestran los datos de contacto. Usa `make build` para comprobar la vista previa.
+
+La copia sale del último commit local de la plantilla. No arrastra el historial,
+los remotos ni archivos locales sin versionar. Usa siempre un clon base sin datos
+de clientes. El nuevo repositorio queda en `main` sin commits. Revisa
+`foundry.conf` y los cambios antes del primer commit. La creación no instala
+dependencias ni publica el sitio. Añade `--dry-run` para validar sin escribir el destino.
+
+### Automatizar con Wivero
+
+El mismo comando acepta el `foundry.conf` de Wivero, sin acceso a su API ni claves.
+Elige una de estas alternativas desde el clon base.
+
+```bash
+bin/new-site ../otro-sitio --manifest /ruta/al/foundry.conf
+bin/new-site ../otro-sitio --manifest - < /ruta/al/foundry.conf
+```
+
+La importación conserva `SITE_NAME` aunque la carpeta se llame de otra forma.
+Usa el formato de Wivero con valores entrecomillados, `CONTRACT='1'`, `STACK`,
+`SITE_NAME` y `SITE_TITLE`. La salida JSON indica pila, nombre, ruta, revisión
+y si se creó el proyecto. Un fallo devuelve un código distinto de cero. No se
+sobrescriben carpetas existentes. El runner de Wivero puede seguir escribiendo
+directamente el manifiesto en su copia como hasta ahora.
+
+## Personalizar la copia
+
+1. Revisa el nombre, título y dominio en `foundry.conf`.
 2. Escribe los textos y datos del negocio en `src/content.mjs`. Lo que empieza por
    `CAMBIAR:` es relleno: **el build de producción falla mientras quede alguno**.
 3. El color del cliente es `BRAND_COLOR`, en `foundry.conf`. Si es claro, los enlaces usan un tono más oscuro para que se lean. El resto de estilos está en `src/styles/global.css`.
 
-```bash
-make install
-```
-
-```bash
-make dev
-```
-
-La web de desarrollo queda en http://localhost:4321. Sin Node 22.23+ en el equipo,
-los comandos usan Docker (`NODE_IMAGE`).
+Los comandos de Make usan Docker. Con Node 22.23.4+ puedes usar `npm ci` y `npm run dev`.
 
 ## Seguridad
 

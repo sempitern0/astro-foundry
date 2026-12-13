@@ -6,7 +6,7 @@ SHELL := /bin/bash
 NODE_IMAGE ?= node:22-bookworm-slim
 env ?= production
 ref ?= main
-NODE := docker run --rm -it -v "$(CURDIR):/w" -w /w -u "$$(id -u):$$(id -g)" -e HOME=/tmp -e SITE_ENV --entrypoint sh $(NODE_IMAGE) -c
+NODE := docker run --rm $(if $(shell test -t 0 && test -t 1 && echo yes),-it) -v "$(CURDIR):/w" -w /w -u "$$(id -u):$$(id -g)" -e HOME=/tmp -e SITE_ENV --entrypoint sh $(NODE_IMAGE) -c
 
 ##@ Proyecto
 
@@ -14,7 +14,7 @@ install: ## Instala las dependencias (npm ci)
 	$(NODE) "npm ci --no-audit --no-fund"
 
 dev: ## Servidor de desarrollo en http://localhost:4321
-	docker run --rm -it -v "$(CURDIR):/w" -w /w -u "$$(id -u):$$(id -g)" -e HOME=/tmp -p 127.0.0.1:4321:4321 --entrypoint sh $(NODE_IMAGE) -c "npm run dev"
+	docker run --rm $(if $(shell test -t 0 && test -t 1 && echo yes),-it) -v "$(CURDIR):/w" -w /w -u "$$(id -u):$$(id -g)" -e HOME=/tmp -p 127.0.0.1:4321:4321 --entrypoint sh $(NODE_IMAGE) -c "npm run dev"
 
 build: ## Build en dist/ y su comprobación (SITE_ENV=production para el de producción)
 	$(NODE) "npm run build && npm run verify"

@@ -4,6 +4,8 @@ Plantilla corporativa estática sin JavaScript en el navegador. Mantén el conte
 
 ## Dónde empezar
 
+- Creación independiente · `bin/new-site` exporta HEAD. Prueba en una copia temporal con la revisión actual y ejecuta `python3 tests/new-site.py`. Mantén la interfaz compatible entre ambas plantillas y con el manifiesto de Wivero.
+
 - Manifiesto · Sigue `contract.json` → `lib/manifest.mjs` → `lib/site.mjs`. Si cambia el contrato, compara los casos de `tests/manifest.test.mjs` y señala el impacto en la copia de Wivero.
 - Marca · Sigue `BRAND_COLOR` hacia `lib/color.mjs`, `src/pages/brand.css.ts` y `src/styles/global.css`. Comprueba el contraste con colores claros.
 - Pantallas · Abre la página de `src/pages`, su componente en `src/components` o el marco compartido en `src/layouts/Base.astro`.
