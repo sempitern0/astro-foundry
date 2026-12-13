@@ -65,8 +65,7 @@ el build con `SITE_ENV=<entorno>` y `npm run verify`, sube por rsync reutilizand
 no cambia, cambia `current` de forma atómica y comprueba la portada. Si falla, vuelve
 sola a la release anterior. Solo puede haber un despliegue a la vez (`.deploy.lock`).
 
-Cada entorno es un `deploy/<entorno>.conf` (ver `deploy/production.conf`). Una vista
-previa es otro entorno con su `SITE_URL`.
+Cada entorno es un `deploy/<entorno>.conf` (ver `deploy/production.conf`).
 
 ### Preparar el VPS
 
@@ -90,7 +89,7 @@ Cada sitio, como root y desde una copia del repo en el servidor (`SITIO` es `SIT
 con `_`):
 
 ```bash
-certbot certonly --webroot -w /var/www/html -d cliente.com -d www.cliente.com
+certbot certonly --webroot -w /var/www/html -d cliente.com -d www.cliente.com --deploy-hook 'systemctl reload nginx'
 ```
 
 ```bash
@@ -98,6 +97,55 @@ deploy/server/provision-site.sh SITIO cliente.com
 ```
 
 Después, desde tu máquina: `bin/server-init production` y `bin/deploy production`.
+
+### Vistas previas
+
+Opcional: producción no necesita nada de esto. Son webs temporales para enseñar el trabajo
+al cliente, en `https://<sitio>-<azar>.<dominio>`.
+Van en **un servidor solo para ellas**, nunca en el de producción, que también
+puede alojar las de wordpress-foundry. Llevan `noindex` y el nombre no se puede adivinar, pero no
+piden contraseña: no pongas en ellas datos reales de clientes.
+
+Una vez por servidor, como root y con lo de «Preparar el VPS» hecho:
+
+1. Apunta en el DNS `*.vistas.ejemplo.com` al servidor. Mejor un dominio distinto del de tu negocio.
+2. Saca el certificado comodín. Necesita el complemento de certbot de tu proveedor de DNS
+   (`python3-certbot-dns-…`), que es lo que permite renovarlo solo:
+
+   ```bash
+   certbot certonly --dns-PROVEEDOR -d '*.vistas.ejemplo.com' --cert-name vistas.ejemplo.com --deploy-hook 'systemctl reload nginx'
+   ```
+
+3. Desde una copia de **esta plantilla** (no del repositorio de un cliente):
+
+   ```bash
+   apt install -y sudo && deploy/server/preview.sh install vistas.ejemplo.com
+   ```
+
+   Repítelo para actualizarlo. Copia `deploy/server/` a `/opt/foundry-preview/astro` y
+   deja a `deploy` pedir a root solo tres cosas: crear, borrar y listar vistas previas.
+   También cambia el sitio por defecto de nginx por un 404, para que un subdominio
+   desconocido no enseñe la web de otro cliente.
+
+Por cada web, desde tu máquina:
+
+```bash
+export PREVIEW_HOST=<servidor> PREVIEW_DOMAIN=vistas.ejemplo.com PREVIEW_NAME="$(bin/preview name)"
+```
+
+Guarda ese nombre: hace falta para actualizarla y borrarla.
+
+```bash
+bin/preview create && bin/deploy preview
+```
+
+```bash
+bin/preview delete
+```
+
+
+Límites: 40 vistas previas por servidor (`MAX_PREVIEWS` en `/etc/foundry-preview.conf`).
+En el servidor, `foundry-preview-astro list` dice cuáles hay y desde cuándo.
 
 ## Pruebas
 
@@ -111,7 +159,7 @@ make test-vps
 
 `make test` prueba el lector del manifiesto. `make test-vps` despliega en un VPS falso
 (Debian 13 en Docker) y comprueba cabeceras, noindex, nuevas versiones, limpieza de
-releases, vuelta atrás, el bloqueo de despliegues simultáneos y que producción no
+releases, vuelta atrás, las vistas previas (alta, límites, permisos y borrado), el bloqueo de despliegues simultáneos y que producción no
 compila con relleno.
 
 ## Dependencias

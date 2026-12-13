@@ -6,7 +6,8 @@
 #
 # Crea /srv/www/<sitio> (de DEPLOY_USER) y el vhost de nginx. Sin usuario de
 # sistema ni base de datos: nginx solo lee ficheros. Lo que ya existe no se
-# toca, así que se puede repetir. Variables opcionales: DEPLOY_PATH y DEPLOY_USER.
+# toca, así que se puede repetir. Variables opcionales: DEPLOY_PATH, DEPLOY_USER y, para
+# las vistas previas (preview.sh), CERT_NAME y PREVIEW=1.
 
 set -euo pipefail
 
@@ -28,7 +29,9 @@ DEPLOY_USER="${DEPLOY_USER:-deploy}"
 [[ "${DEPLOY_PATH}" =~ ^/srv/www/[A-Za-z0-9._-]+$ ]] || die "DEPLOY_PATH debe ser /srv/www/<carpeta>: ${DEPLOY_PATH}"
 ((EUID == 0)) || die "Ejecútalo como root"
 id -u "${DEPLOY_USER}" >/dev/null 2>&1 || die "No existe el usuario ${DEPLOY_USER} (ver README, «Servidor (una vez)»)"
-cert="/etc/letsencrypt/live/${DOMINIO}/fullchain.pem"
+CERT_NAME="${CERT_NAME:-${DOMINIO}}"
+[[ "${CERT_NAME}" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] || die "CERT_NAME inválido: ${CERT_NAME}"
+cert="/etc/letsencrypt/live/${CERT_NAME}/fullchain.pem"
 [[ -f "${cert}" ]] || die "Falta ${cert}. Primero:
   certbot certonly --webroot -w /var/www/html -d ${DOMINIO} -d www.${DOMINIO}"
 
@@ -45,10 +48,13 @@ vhost="/etc/nginx/sites-available/${SITIO}"
 if [[ -e "${vhost}" ]]; then
   warn "${vhost} ya existe: no se toca"
 else
-  sed -e "s|__DOMAIN__|${DOMINIO}|g" -e "s|__DEPLOY_PATH__|${DEPLOY_PATH}|g" "${HERE}/nginx-site.conf" >"${vhost}"
+  noindex=""
+  [[ "${PREVIEW:-}" != 1 ]] || noindex='add_header X-Robots-Tag "noindex, nofollow, noarchive" always;'
+  sed -e "s|__DOMAIN__|${DOMINIO}|g" -e "s|__CERT_NAME__|${CERT_NAME}|g" -e "s|__NOINDEX__|${noindex}|g" \
+    -e "s|__DEPLOY_PATH__|${DEPLOY_PATH}|g" "${HERE}/nginx-site.conf" >"${vhost}"
 fi
 ln -sfn "${vhost}" "/etc/nginx/sites-enabled/${SITIO}"
 nginx -t 2>&1 | tail -n 1
-if [[ -d /run/systemd/system ]]; then systemctl reload nginx; else warn "Sin systemd: recarga nginx a mano"; fi
+if [[ -d /run/systemd/system ]]; then systemctl reload nginx; elif [[ -s /run/nginx.pid ]]; then nginx -s reload; else warn "Sin systemd: recarga nginx a mano"; fi
 
 log "Listo. Ahora, desde tu máquina: bin/server-init <entorno> y bin/deploy <entorno>"

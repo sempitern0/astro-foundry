@@ -19,7 +19,7 @@ jobs:
             --entrypoint sh node:22-bookworm-slim -c 'npm ci --no-audit --no-fund && npm test && npm run build && npm run verify'
 
       - name: ShellCheck
-        run: shellcheck -x bin/deploy bin/rollback bin/server-init bin/lib/*.sh deploy/server/provision-site.sh tests/vps/*.sh
+        run: shellcheck -x bin/deploy bin/rollback bin/server-init bin/preview bin/lib/*.sh deploy/server/*.sh tests/vps/*.sh
 
       - name: Despliegue de punta a punta (VPS falso)
         run: tests/vps/run.sh

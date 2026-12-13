@@ -21,7 +21,11 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=localhost" \
   -out /etc/letsencrypt/live/localhost/fullchain.pem 2>/dev/null
 
 /repo/deploy/server/provision-site.sh mi_sitio localhost
-rm -f /etc/nginx/sites-enabled/default
+
+log "Vistas previas (PRUEBA: el comodín también es autofirmado)"
+install -d /etc/letsencrypt/live/vistas.localhost
+cp /etc/letsencrypt/live/localhost/*.pem /etc/letsencrypt/live/vistas.localhost/
+/repo/deploy/server/preview.sh install vistas.localhost
 
 log "nginx (PRUEBA: sin systemd, se arranca a mano)"
 nginx

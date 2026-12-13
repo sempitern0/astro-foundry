@@ -9,6 +9,8 @@ Plantilla corporativa estática sin JavaScript en el navegador. Mantén el conte
 - Pantallas · Abre la página de `src/pages`, su componente en `src/components` o el marco compartido en `src/layouts/Base.astro`.
 - Indexación · Revisa `lib/site.mjs`, `robots.txt.ts` y `sitemap.xml.ts` en sus carpetas respectivas. Solo producción se indexa. Exige DOMAIN y conserva el rechazo de textos CAMBIAR: en producción.
 
+- Vistas previas · `bin/preview` pide a root, con sudo, `deploy/server/preview.sh`. Es opcional: producción no depende de ello. Valida todo dato que llegue de fuera y prueba el caso que debe fallar.
+
 ## Verificación
 
 Con Node 22.23+ y dependencias instaladas usa `npm test` para el manifiesto y `npm run build && npm run verify` para el HTML generado. En Docker usa `make test` y `make build` desde una terminal interactiva. Revisa `tests/build.mjs` ante fallos. Para cambios en `bin/deploy` o rollback usa `make test-vps` con Docker. Evita editar `dist` o publicar para probar.

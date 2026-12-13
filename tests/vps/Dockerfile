@@ -3,7 +3,7 @@
 FROM debian:trixie-slim
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      nginx rsync curl ca-certificates openssl openssh-server \
+      nginx rsync curl ca-certificates openssl openssh-server sudo \
     && rm -rf /var/lib/apt/lists/*
 
 ENTRYPOINT ["/repo/tests/vps/entrypoint.sh"]

@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034,SC2153 # variables usadas por los scripts que cargan este fichero
-# Funciones compartidas por bin/deploy, bin/rollback y bin/server-init. Es el
+# Funciones compartidas por bin/deploy, bin/rollback, bin/preview y
+# bin/server-init. Es el
 # mismo despliegue que wordpress-foundry (releases atómicas por rsync), sin PHP
 # ni base de datos: cada plantilla es el repositorio de un cliente y no depende
 # de la otra.
@@ -41,6 +42,9 @@ load_config() {
     [[ -n "${!var:-}" ]] || die "${conf}: falta ${var}"
     [[ "${!var}" != *CHANGE_ME* ]] || die "${conf}: ${var} sigue con CHANGE_ME"
   done
+  # El nombre forma parte de la ruta y de la dirección (deploy/preview.conf).
+  [[ "${ENVIRONMENT}" != preview || "${PREVIEW_NAME:-}" =~ ^[a-z][a-z0-9-]{0,30}[a-z0-9]-[a-z0-9]{10}$ ]] ||
+    die "PREVIEW_NAME no válido: créalo con bin/preview name"
   [[ "${DEPLOY_PATH}" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "DEPLOY_PATH inválido: ${DEPLOY_PATH}"
   [[ "${KEEP_RELEASES}" =~ ^[0-9]+$ && "${KEEP_RELEASES}" -ge 2 ]] || die "KEEP_RELEASES debe ser >= 2"
   [[ "${ENVIRONMENT}" =~ ^[a-z][a-z0-9-]*$ ]] || die "ENVIRONMENT inválido: ${ENVIRONMENT}"
