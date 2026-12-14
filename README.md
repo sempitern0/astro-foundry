@@ -1,10 +1,26 @@
-# astro-foundry
+<div align="center">
+  <img src="public/favicon.svg" width="88" height="88" alt="" />
+  <h1>Astro Foundry</h1>
+  <p><strong>Webs corporativas ligeras, listas para servir como archivos estáticos</strong></p>
 
-Plantilla para webs corporativas estáticas con [Astro](https://astro.build): sin
-base de datos, sin panel y sin JavaScript en el navegador. Es la hermana de
-[wordpress-foundry](https://github.com/sempitern0/wordpress-foundry): mismo manifiesto
-(`foundry.conf`) y mismo despliegue atómico por rsync a un VPS. WordPress Factory
-la elige cuando el cliente no necesita tienda, reservas, área privada, pagos ni blog.
+<img alt="Astro" src="https://img.shields.io/badge/Astro-54289f?style=flat-square" />
+<img alt="Node 22.23+" src="https://img.shields.io/badge/Node%2022.23+-286341?style=flat-square" />
+<img alt="HTML" src="https://img.shields.io/badge/HTML-a4421e?style=flat-square" />
+<img alt="CSS" src="https://img.shields.io/badge/CSS-205798?style=flat-square" />
+
+[Crear un sitio](#crear-un-sitio-independiente) · [Personalizar](#personalizar-la-copia) · [Pruebas](#pruebas) · [Despliegue](#despliegue)
+
+</div>
+
+Para negocios que quieren presentar sus servicios y recibir consultas. Astro genera HTML y CSS sin JavaScript en el navegador. Puedes usar la plantilla por separado o integrarla con Wivero mediante `foundry.conf`, el mismo contrato que utiliza WordPress Foundry.
+
+| Para cambiar… | Edita… |
+| --- | --- |
+| Nombre, servicios y textos | [Contenido del negocio](src/content.mjs) |
+| Dominio y color | `foundry.conf` · El [manifiesto web](src/pages/site.webmanifest.ts) toma el nombre y el color al compilar. |
+| Símbolo de cabecera y accesos directos | [Recursos públicos](public) · Sustituye `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` y los PNG de 32, 192 y 512 px. |
+
+Si el cliente necesita editar contenidos desde un panel o gestionar ventas, valora WordPress Foundry.
 
 ## Crear un sitio independiente
 
