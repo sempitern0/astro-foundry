@@ -69,6 +69,16 @@ directamente el manifiesto en su copia como hasta ahora.
 
 Los comandos de Make usan Docker. Con Node 22.23.4+ puedes usar `npm ci` y `npm run dev`.
 
+## Rendimiento
+
+La plantilla pesa menos de 10 KB por página, sin JavaScript ni fuentes externas.
+
+- **Imágenes:** ponlas en `src/` y úsalas con `<Image>` de `astro:assets`, que las reduce y las pasa a WebP con huella en el nombre. Las que van bajo el primer pantallazo, con `loading="lazy"`; la principal, con `loading="eager"` y `fetchpriority="high"`. `npm run verify` falla si una imagen no lleva `alt`, `width` y `height`, o pasa de 500 KB.
+- **Caché:** nginx comprime los textos y guarda un año lo que lleva huella (`/_astro/` y `brand.css`) y una semana el resto de ficheros. Las páginas se comprueban en cada visita: un despliegue se ve al momento.
+- **Sin conexión:** no hay página propia, a propósito. Exigiría añadir JavaScript a una web que solo se lee.
+
+Los servidores ya preparados conservan su vhost: `provision-site.sh` no toca lo que existe. Para aplicarles una mejora de `deploy/server/nginx-site.conf`, copia los cambios a `/etc/nginx/sites-available/<sitio>` y ejecuta `nginx -t && systemctl reload nginx`.
+
 ## Seguridad
 
 - **Manifiesto sin ejecutar.** El build lee `foundry.conf` con `lib/manifest.mjs`,

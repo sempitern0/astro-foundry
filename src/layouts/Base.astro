@@ -2,10 +2,12 @@
 // Plantilla común. En el build añade una CSP estricta: sin scripts ni estilos
 // en línea (astro.config.mjs los saca a ficheros) y formularios solo hacia el
 // propio sitio o FORM_ENDPOINT.
+import { createHash } from 'node:crypto';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { manifest, indexable } from '../../lib/site.mjs';
+import { brandCss } from '../../lib/color.mjs';
 import { business, pending } from '../content.mjs';
 
 interface Props { title?: string; description?: string }
@@ -19,6 +21,8 @@ const csp = [
   "default-src 'self'", "img-src 'self' data:", "style-src 'self'", "script-src 'self'", "font-src 'self'",
   "connect-src 'self'", "object-src 'none'", "base-uri 'self'", `form-action 'self'${manifest.FORM_ORIGIN ? ' ' + manifest.FORM_ORIGIN : ''}`,
 ].join('; ');
+// nginx guarda brand.css un año: la huella cambia su dirección cuando cambia el color.
+const brandVersion = createHash('sha256').update(brandCss(manifest.BRAND_COLOR)).digest('hex').slice(0, 8);
 const fullTitle = title ? `${title} · ${business.name}` : business.name;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
@@ -31,7 +35,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {indexable ? canonical && <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex, nofollow" />}
-    <link rel="stylesheet" href="/brand.css" />
+    <link rel="stylesheet" href={`/brand.css?v=${brandVersion}`} />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/icon-32.png" sizes="32x32" />
     <link rel="icon" href="/icon-192.png" sizes="192x192" />

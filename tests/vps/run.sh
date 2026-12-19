@@ -117,6 +117,13 @@ expect "404 propia" grep -q 'Página no encontrada' < <(page /no-existe)
 expect "X-Frame-Options DENY" grep -qi '^x-frame-options: DENY' < <(headers /)
 expect "frame-ancestors 'none'" grep -qi "frame-ancestors 'none'" < <(headers /)
 expect "HSTS también en /_astro/" grep -qi '^strict-transport-security' < <(headers "$(page / | grep -o '/_astro/[^"]*\.css' | head -n 1)")
+css="$(page / | grep -o '/_astro/[^"]*\.css' | head -n 1)"
+expect "el CSS viaja comprimido" grep -qi '^content-encoding: gzip' < <(curl -sk -4 -o /dev/null -D - -H 'Accept-Encoding: gzip' "${SITE_URL}${css}")
+expect "y se guarda un año" grep -qi '^cache-control: max-age=31536000' < <(headers "${css}")
+expect "el color de marca también, con huella" grep -qi '^cache-control: max-age=31536000' < <(headers "$(page / | grep -o '/brand.css?v=[0-9a-f]*' | head -n 1)")
+expect "los iconos, una semana y con las cabeceras de seguridad" test "$(headers /favicon.svg | grep -ciE '^(cache-control: max-age=604800|x-frame-options)')" == 2
+expect "la página se comprueba en cada visita" grep -qi '^cache-control: no-cache' < <(headers /)
+expect "POST rechazado también en los ficheros" test "$(http_code -X POST "${SITE_URL}/favicon.svg")" == 403
 expect "POST rechazado" test "$(http_code -X POST "${SITE_URL}/")" == 403
 expect "ficheros ocultos denegados" test "$(http_code "${SITE_URL}/.env")" == 403
 
